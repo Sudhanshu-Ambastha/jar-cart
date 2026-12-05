@@ -1,4 +1,4 @@
-# 🛒 jar-cart v0.6.0: Complete User Guide
+# 🛒 jar-cart v0.6.1: Complete User Guide
 
 Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-configuration package manager, build orchestrator, and runtime manager designed for modern Java development.
 
@@ -6,7 +6,7 @@ Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-
 
 # 📑 Table of Contents
 
-- [🛒 jar-cart v0.6.0: Complete User Guide](#-jar-cart-v060-complete-user-guide)
+- [🛒 jar-cart v0.6.1: Complete User Guide](#-jar-cart-v061-complete-user-guide)
 - [📑 Table of Contents](#-table-of-contents)
 - [1. Introduction \& Core Philosophy](#1-introduction--core-philosophy)
   - [🚀 Zero-Configuration Development](#-zero-configuration-development)
@@ -20,6 +20,7 @@ Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-
     - [🪟 WinGet (Windows)](#-winget-windows)
     - [🍏 Homebrew (macOS \& Linux)](#-homebrew-macos--linux)
     - [🍫 Chocolatey (Windows)](#-chocolatey-windows)
+    - [🎯 SDKMAN! (Linux, macOS \& Windows)](#-sdkman-linux-macos--windows)
   - [Verifying the `jc` CLI Alias](#verifying-the-jc-cli-alias)
 - [3. Project Scaffolding \& Initialization Modes](#3-project-scaffolding--initialization-modes)
   - [🚀 The Interactive `init` Workflow](#-the-interactive-init-workflow)
@@ -128,6 +129,12 @@ brew install jar-cart
 
 ```powershell
 choco install jar-cart
+```
+
+### 🎯 SDKMAN! (Linux, macOS & Windows)
+
+```bash
+sdk install jarcart
 ```
 
 ---

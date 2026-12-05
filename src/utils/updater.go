@@ -1,7 +1,9 @@
 package utils
 
 import (
+	"archive/tar"
 	"archive/zip"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -73,6 +75,21 @@ func ValidateTargetVersion(version string) error {
 	return nil
 }
 
+func expectedBinaryName() string {
+	if runtime.GOOS == "windows" {
+		return "jar-cart.exe"
+	}
+	return "jar-cart"
+}
+
+func isTargetBinary(entryName string) bool {
+	base := filepath.Base(filepath.FromSlash(entryName))
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(base, "jar-cart.exe")
+	}
+	return base == "jar-cart"
+}
+
 func unzipBinary(src, destDir string) error {
 	r, err := zip.OpenReader(src)
 	if err != nil {
@@ -80,13 +97,13 @@ func unzipBinary(src, destDir string) error {
 	}
 	defer r.Close()
 
+	targetName := expectedBinaryName()
 	for _, f := range r.File {
-		if strings.HasSuffix(f.Name, ".exe") || f.Name == "jar-cart" {
-			outPath := filepath.Join(destDir, "jar-cart.exe")
-			if runtime.GOOS != "windows" {
-				outPath = filepath.Join(destDir, "jar-cart")
-			}
-			
+		if f.FileInfo().IsDir() {
+			continue
+		}
+		if isTargetBinary(f.Name) {
+			outPath := filepath.Join(destDir, targetName)
 			outFile, err := os.OpenFile(outPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0755)
 			if err != nil {
 				return err
@@ -102,7 +119,7 @@ func unzipBinary(src, destDir string) error {
 			return err
 		}
 	}
-	return fmt.Errorf("no executable found in archive")
+	return fmt.Errorf("no %s executable found in archive", targetName)
 }
 
 func saveLatestVersionCache(version string) {
@@ -363,10 +380,11 @@ func unzipJdkArchive(src, dest string) error {
 }
 
 func FetchReleaseMetadataWithETag(tag string, currentETag string) (GitHubRelease, string, error) {
-    url := "https://api.github.com/repos/Sudhanshu-Ambastha/jar-cart/releases/latest"
-    if tag != "latest" {
-        url = fmt.Sprintf("https://api.github.com/repos/Sudhanshu-Ambastha/jar-cart/releases/tags/%s", tag)
-    }
+	url := "https://api.github.com/repos/Sudhanshu-Ambastha/jar-cart/releases/latest"
+	if tag != "latest" {
+		tag = normalizeVersion(tag)
+		url = fmt.Sprintf("https://api.github.com/repos/Sudhanshu-Ambastha/jar-cart/releases/tags/%s", tag)
+	}
     
     req, _ := http.NewRequest("GET", url, nil)
     if currentETag != "" {
@@ -440,6 +458,48 @@ func DownloadAndVerify(release GitHubRelease, tmpFile string) error {
 	return nil
 }
 
+func untarBinary(src, destDir string) error {
+	f, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	gzr, err := gzip.NewReader(f)
+	if err != nil {
+		return err
+	}
+	defer gzr.Close()
+
+	tr := tar.NewReader(gzr)
+	targetName := expectedBinaryName()
+
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		if hdr.Typeflag == tar.TypeDir {
+			continue
+		}
+		if isTargetBinary(hdr.Name) {
+			outPath := filepath.Join(destDir, targetName)
+			outFile, err := os.OpenFile(outPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0755)
+			if err != nil {
+				return err
+			}
+			_, err = io.Copy(outFile, tr)
+			outFile.Close()
+			return err
+		}
+	}
+
+	return fmt.Errorf("no %s executable found in archive", targetName)
+}
+
 func ApplyBinarySwap(tmpFile string) error {
 	execPath, err := os.Executable()
 	if err != nil {
@@ -447,15 +507,13 @@ func ApplyBinarySwap(tmpFile string) error {
 	}
 
 	oldFile := execPath + ".old"
+	extractDir, err := os.MkdirTemp("", "jar-cart-update-*")
+	if err != nil {
+		return fmt.Errorf("failed to create extraction directory: %w", err)
+	}
+	defer os.RemoveAll(extractDir)
 
 	if runtime.GOOS == "windows" {
-		extractDir := filepath.Join(os.TempDir(), "jar-cart-update")
-		_ = os.RemoveAll(extractDir)
-
-		if err := os.MkdirAll(extractDir, 0755); err != nil {
-			return fmt.Errorf("failed to create extraction directory: %w", err)
-		}
-		defer os.RemoveAll(extractDir)
 		if err := unzipBinary(tmpFile, extractDir); err != nil {
 			return err
 		}
@@ -482,19 +540,24 @@ func ApplyBinarySwap(tmpFile string) error {
 			"/C",
 			fmt.Sprintf(`ping 127.0.0.1 -n 3 > nul && del /F /Q "%s"`, oldFile),
 		)
-
 		_ = cleanup.Start()
-
 	} else {
+		if err := untarBinary(tmpFile, extractDir); err != nil {
+			return err
+		}
+
+		newBin := filepath.Join(extractDir, "jar-cart")
 		_ = os.Remove(oldFile)
 
 		if err := os.Rename(execPath, oldFile); err != nil {
 			return fmt.Errorf("failed to backup executable: %w", err)
 		}
 
-		if err := os.Rename(tmpFile, execPath); err != nil {
-			_ = os.Rename(oldFile, execPath)
-			return fmt.Errorf("failed to install updated executable: %w", err)
+		if err := os.Rename(newBin, execPath); err != nil {
+			if cpErr := copyFile(newBin, execPath); cpErr != nil {
+				_ = os.Rename(oldFile, execPath)
+				return fmt.Errorf("failed to install updated executable: %w", cpErr)
+			}
 		}
 
 		if err := os.Chmod(execPath, 0755); err != nil {
@@ -541,11 +604,12 @@ func SelfUpdate(currentVersion string) error {
 }
 
 func DowngradeTo(targetVersion string) error {
-    if err := ValidateTargetVersion(targetVersion); err != nil {
-        return err
-    }
+	targetVersion = normalizeVersion(targetVersion)
+	if err := ValidateTargetVersion(targetVersion); err != nil {
+		return err
+	}
 
-    return PerformUpdate(targetVersion)
+	return PerformUpdate(targetVersion)
 }
 
 func JdkUpdate(targetVersion string) error {

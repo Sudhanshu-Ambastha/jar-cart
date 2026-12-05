@@ -76,10 +76,10 @@ _Note: This is version ![Version](https://img.shields.io/github/v/release/Sudhan
 - **Non-Intrusive Update Notifications:** Deferred update checks display clean notifications after command execution without interrupting output.
 - **Efficient Update Checks:** Uses **ETag-based caching** with a 30-minute cache window to minimize network usage and improve rate-limit compliance.
 
-```sh
-jar-cart run src -- --server
-jar-cart optimize dist/app.jar dist/my-runtime
-```
+  ```sh
+  jar-cart run src -- --server
+  jar-cart optimize dist/app.jar dist/my-runtime
+  ```
 
 ### 📜 Custom Script Runner
 
@@ -168,6 +168,12 @@ Use the official install scripts or package managers to get started instantly:
 winget install Sudhanshu-Ambastha.jar-cart
 ```
 
+**Windows (Chocolatey):**
+
+```
+choco install jar-cart
+```
+
 **Linux / macOS (Homebrew):**
 
 If you use Homebrew, you can install jar-cart using your personal tap:
@@ -185,6 +191,12 @@ If you use Homebrew, you can install jar-cart using your personal tap:
   brew install jar-cart
   ```
   > Note: If you need to pin to a specific minor release line (e.g., v0.4.x), you can install the versioned formula: `brew install jar-cart@0.4`.
+
+**SDKMAN! (Linux, macOS & Windows):**
+
+```bash
+sdk install jarcart
+```
 
 ### Initialize a Project
 
