@@ -1,6 +1,6 @@
 $packageName = 'jar-cart'
 $url = 'https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/v0.6.1/jar-cart-x86_64-windows.zip'
-$checksum = 'c125c300dc724ae22e614dd9fa68c5ca7af7b18215269463073c50ff092acb4c'
+$checksum = 'e4ab2b7eadd3b9e53530a7d8608b062bd849c1f3719456243c31ad94ea019076'
 $toolsDir = "$(Split-Path -parent $MyInvocation.MyCommand.Definition)"
 
 Install-ChocolateyZipPackage -PackageName $packageName `
