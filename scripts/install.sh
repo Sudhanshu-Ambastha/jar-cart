@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -e
 
 OS="$(uname -s)"
@@ -12,7 +13,7 @@ esac
 case "$OS" in
     Linux)  PLATFORM="linux"; EXTENSION="tar.gz" ;;
     Darwin) PLATFORM="macos"; EXTENSION="tar.gz" ;;
-    *)     
+    *)
         if echo "$OS" | grep -qE "MINGW|MSYS|CYGWIN"; then
             PLATFORM="windows"; EXTENSION="zip"
         else
@@ -36,9 +37,10 @@ URL="https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/${VERSION}
 CHECKSUM_URL="${URL}.sha256"
 
 TMP_DIR="/tmp/jar-cart-install-$$"
+UNPACK_DIR="$TMP_DIR/unpack"
 INSTALL_DIR="$HOME/.jar-cart/bin"
-mkdir -p "$TMP_DIR"
-mkdir -p "$INSTALL_DIR"
+mkdir -p "$UNPACK_DIR" "$INSTALL_DIR"
+trap 'rm -rf "$TMP_DIR"' EXIT
 
 echo "⚡ Downloading $FILE_NAME ($VERSION)..."
 if ! curl -fL "$URL" -o "$TMP_DIR/$FILE_NAME"; then
@@ -60,32 +62,58 @@ elif command -v shasum >/dev/null 2>&1; then
     ACTUAL_HASH=$(shasum -a 256 "$TMP_DIR/$FILE_NAME" | awk '{print $1}')
 else
     echo "❌ Error: No checksum tool (sha256sum/shasum) found. Installation aborted for security."
-    rm -rf "$TMP_DIR"
     exit 1
 fi
 
 if [ "$ACTUAL_HASH" != "$EXPECTED_HASH" ]; then
     echo "❌ Hash mismatch! Expected $EXPECTED_HASH, got $ACTUAL_HASH."
-    rm -rf "$TMP_DIR"
     exit 1
 fi
 
 echo "📦 Unpacking into $INSTALL_DIR..."
 if [ "$EXTENSION" = "tar.gz" ]; then
-    tar -xzf "$TMP_DIR/$FILE_NAME" -C "$INSTALL_DIR"
+    tar -xzf "$TMP_DIR/$FILE_NAME" -C "$UNPACK_DIR"
 else
-    unzip -qo "$TMP_DIR/$FILE_NAME" -d "$INSTALL_DIR"
+    unzip -qo "$TMP_DIR/$FILE_NAME" -d "$UNPACK_DIR"
 fi
 
-BINARY_NAME="jar-cart"
-if [ -f "$INSTALL_DIR/jar-cart" ]; then
-    chmod +x "$INSTALL_DIR/jar-cart"
-    ln -sf "$INSTALL_DIR/jar-cart" "$INSTALL_DIR/jc"
-elif [ -f "$INSTALL_DIR/jar-cart.exe" ]; then
-    ln -sf "$INSTALL_DIR/jar-cart.exe" "$INSTALL_DIR/jc.exe"
+if [ "$PLATFORM" = "windows" ]; then
+    BIN_FILE="jar-cart.exe"
+    ALIAS_FILE="jc.exe"
+else
+    BIN_FILE="jar-cart"
+    ALIAS_FILE="jc"
 fi
 
-rm -rf "$TMP_DIR"
+FOUND_BIN=""
+for candidate in \
+    "$UNPACK_DIR"/*/bin/"$BIN_FILE" \
+    "$UNPACK_DIR/bin/$BIN_FILE" \
+    "$UNPACK_DIR/$BIN_FILE"
+do
+    if [ -f "$candidate" ]; then
+        FOUND_BIN="$candidate"
+        break
+    fi
+done
+
+if [ -z "$FOUND_BIN" ]; then
+    FOUND_BIN=$(find "$UNPACK_DIR" -type f -name "$BIN_FILE" | head -n 1 || true)
+fi
+
+if [ -z "$FOUND_BIN" ] || [ ! -f "$FOUND_BIN" ]; then
+    echo "❌ Could not find $BIN_FILE inside extracted archive."
+    exit 1
+fi
+
+cp -f "$FOUND_BIN" "$INSTALL_DIR/$BIN_FILE"
+
+if [ "$PLATFORM" = "windows" ]; then
+    cp -f "$INSTALL_DIR/$BIN_FILE" "$INSTALL_DIR/$ALIAS_FILE"
+else
+    chmod +x "$INSTALL_DIR/$BIN_FILE"
+    ln -sf "$INSTALL_DIR/$BIN_FILE" "$INSTALL_DIR/$ALIAS_FILE"
+fi
 
 echo "---"
 echo "✨ jar-cart $VERSION successfully installed!"

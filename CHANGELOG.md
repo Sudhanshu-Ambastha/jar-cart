@@ -2,6 +2,47 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.1] - 2026-12-05
+
+### 🚀 Added
+
+#### 🌍 Multi-Architecture & SDKMAN! Distribution
+
+- **ARM64 Native Builds:** Added cross-compiled binary releases for **Linux ARM64 (`aarch64`)** and **macOS Apple Silicon (`arm64`)**, each accompanied by `.sha256` verification sidecars.
+- **SDKMAN! Release Archives:** Added automated packaging (`scripts/package-sdkman.sh`) producing SDKMAN-compliant `jarcart-<version>/bin/` archives across Linux, macOS, and Windows.
+
+---
+
+### ⚡ Improved
+
+#### ⚙️ Release & Packaging Pipeline
+
+- Updated the GitHub Actions release matrix to build and publish all 5 target platforms (`windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`) in parallel while preserving full backward compatibility with `install.sh`, `install.ps1`, Homebrew, and Chocolatey.
+- Synchronized internal version metadata to **v0.6.1**.
+
+#### 📚 Documentation
+
+- Updated `guide.md` to `v0.6.1` with SDKMAN! installation support (`sdk install jarcart`), and added Chocolatey (`choco install jar-cart`) and SDKMAN! instructions to `README.md`.
+
+#### 📦 Dependencies
+
+- Bumped [`google.golang.org/grpc`](https://github.com/grpc/grpc-go) from `1.82.1` to `1.83.2` ([`grpc/grpc-go@v1.82.1...v1.83.2`](https://github.com/grpc/grpc-go/compare/v1.82.1...v1.83.2)).
+
+---
+
+### 🛠️ Fixed
+
+#### 📦 SDKMAN! Archive Packaging
+
+- Enforced forward-slash (`/`) entry paths in Windows `.zip` archives (`package-sdkman.sh`) to avoid `unzip` path separator warnings, and removed the `jc` binary alias from SDKMAN! archives to prevent `PATH` conflicts.
+
+#### 🔄 Self-Update & Version Switching
+
+- Added `.tar.gz` archive extraction (`untarBinary`) in `ApplyBinarySwap` on Linux and macOS, matched binaries across nested paths, and added a `copyFile` fallback for cross-filesystem binary swaps.
+- Normalized version tags with a leading `v` prefix when resolving release metadata and switching versions (for example `0.6.0` → `v0.6.0`).
+
+---
+
 ## [0.6.0] - 2026-07-21
 
 ### 🚀 Added

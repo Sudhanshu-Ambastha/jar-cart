@@ -7,9 +7,11 @@ t2/
 test/
 *.pfx
 *.exe
+*.old
 .env
 *.db
 .jar-cart/bin/
 *.tmp
 *.syso
 *.txt
+*.nupkg

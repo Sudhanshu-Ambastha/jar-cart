@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-and-release:
-    name: Build Asset Matrix
+    name: Build Asset Matrix (${{ matrix.os }}-${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
@@ -20,16 +20,41 @@ jobs:
             runner: windows-latest
             binary_name: jar-cart.exe
             asset_name: jar-cart-x86_64-windows.zip
+            sdkman_platform: windows-x64
+            sdkman_ext: zip
+            artifact_name: asset-windows
           - os: linux
             arch: amd64
             runner: ubuntu-latest
             binary_name: jar-cart
             asset_name: jar-cart-x86_64-linux.tar.gz
+            sdkman_platform: linux-x64
+            sdkman_ext: tar.gz
+            artifact_name: asset-linux
+          - os: linux
+            arch: arm64
+            runner: ubuntu-latest
+            binary_name: jar-cart
+            asset_name: jar-cart-aarch64-linux.tar.gz
+            sdkman_platform: linux-arm64
+            sdkman_ext: tar.gz
+            artifact_name: asset-linux-arm64
           - os: darwin
             arch: amd64
             runner: macos-latest
             binary_name: jar-cart
             asset_name: jar-cart-x86_64-macos.tar.gz
+            sdkman_platform: macos-x64
+            sdkman_ext: tar.gz
+            artifact_name: asset-darwin
+          - os: darwin
+            arch: arm64
+            runner: macos-latest
+            binary_name: jar-cart
+            asset_name: jar-cart-aarch64-macos.tar.gz
+            sdkman_platform: macos-arm64
+            sdkman_ext: tar.gz
+            artifact_name: asset-darwin-arm64
 
     steps:
       - name: Checkout Code Repository
@@ -53,24 +78,41 @@ jobs:
 
       - name: Build POSIX Binary
         if: matrix.os != 'windows'
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
         run: |
-          go build -ldflags="-s -w" -trimpath -o ${{ matrix.binary_name }} ./src
+          go build -ldflags="-s -w" -trimpath -o "${{ matrix.binary_name }}" ./src
           chmod +x ./scripts/package-posix.sh
           ./scripts/package-posix.sh "${{ matrix.binary_name }}" "${{ matrix.asset_name }}"
 
-      - name: Generate Checksum
+      - name: Package SDKMAN Archive
+        shell: bash
+        run: |
+          chmod +x ./scripts/package-sdkman.sh
+          ./scripts/package-sdkman.sh \
+            "${{ matrix.os }}" \
+            "${{ matrix.binary_name }}" \
+            "${{ matrix.sdkman_platform }}" \
+            "${{ matrix.sdkman_ext }}"
+
+      - name: Generate Checksums
         shell: bash
         run: |
           chmod +x ./scripts/package-checksum.sh
           ./scripts/package-checksum.sh "${{ matrix.asset_name }}" "${{ matrix.os }}"
+          ./scripts/package-checksum.sh "${{ env.SDKMAN_ASSET }}" "${{ matrix.os }}"
 
       - name: Staging Artifact Upload
         uses: actions/upload-artifact@v4
         with:
-          name: asset-${{ matrix.os }}
+          name: ${{ matrix.artifact_name }}
           path: |
             ${{ matrix.asset_name }}
             ${{ matrix.asset_name }}.sha256
+            ${{ env.SDKMAN_ASSET }}
+            ${{ env.SDKMAN_ASSET }}.sha256
           retention-days: 1
 
   publish-release:
@@ -125,7 +167,7 @@ jobs:
       - name: Checkout Code Repository with Token
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fetch Windows Asset Artifact
         uses: actions/download-artifact@v4
