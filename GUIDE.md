@@ -100,8 +100,6 @@ Install the latest version of **jar-cart** using the official installer for your
 iwr https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/install.ps1 -UseBasicParsing | iex
 ```
 
-````
-
 ### Linux / macOS
 
 ```bash
@@ -151,7 +149,7 @@ steps:
   - uses: actions/checkout@v6
 
   - name: Set up jar-cart
-    uses: Sudhanshu-Ambastha/actions/setup-jar-cart@v1
+    uses: Sudhanshu-Ambastha/setup-jar-cart@v1.0.0
     with:
       version: "latest"
 
@@ -530,4 +528,3 @@ You now have everything needed to build, manage, optimize, and deploy Java appli
 Explore the repository for additional examples, advanced workflows, and community contributions.
 
 Happy coding! ☕🚀
-````

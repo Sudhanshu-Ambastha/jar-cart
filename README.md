@@ -212,7 +212,7 @@ sdk install jarcart
 **GitHub Actions (`setup-jar-cart`):**
 
 ```yaml
-- uses: Sudhanshu-Ambastha/actions/setup-jar-cart@v1
+- uses: Sudhanshu-Ambastha/setup-jar-cart@v1.0.0
   with:
     version: "latest"
 ```
@@ -282,7 +282,7 @@ Every artifact is stored in `~/.jar-cart/cache`, enabling efficient reuse across
 
 ## License
 
-jar-cart is licensed under the .
+jar-cart is licensed under the [MIT](./LICENSE).
 
 _Built with ⚡ in Go._
 
