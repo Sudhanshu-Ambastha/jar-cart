@@ -28,26 +28,25 @@ _Note: This is version ![Version](https://img.shields.io/github/v/release/Sudhan
 ### 📦 Deployment & Optimization
 
 - **Manifest-Driven Optimization:** Declaratively configure `compression`, `strip_debug`, and `strip_native` directly in `jar-cart.json` or `jar-cart.xml`.
+  - **jar-cart.json:-**
 
-  **jar-cart.json:-**
+    ```json
+    "optimize": {
+      "compression": 2,
+      "strip_debug": true,
+      "strip_native": true
+    }
+    ```
 
-  ```json
-  "optimize": {
-    "compression": 2,
-    "strip_debug": true,
-    "strip_native": true
-  }
-  ```
+  - **jar-cart.xml:-**
 
-  **jar-cart.xml:-**
-
-  ```xml
-  <optimize>
-    <compression>2</compression>
-    <strip_debug>true</strip_debug>
-    <strip_native>true</strip_native>
-  </optimize>
-  ```
+    ```xml
+    <optimize>
+      <compression>2</compression>
+      <strip_debug>true</strip_debug>
+      <strip_native>true</strip_native>
+    </optimize>
+    ```
 
 - **Minimal Runtime Packaging:** Automatically generate lightweight custom Java runtimes with `jlink`, reducing standard 290MB+ JDK distributions to compact standalone runtimes (~12MB, depending on included modules).
 - **One-Command Deployment:** Build optimized applications and runtime images using a unified optimization workflow.
@@ -72,39 +71,45 @@ _Note: This is version ![Version](https://img.shields.io/github/v/release/Sudhan
 
 - **Automatic Entry Point Detection:** Automatically discovers the application's `main()` class.
 - **Flexible Target Resolution:** Intelligently resolves source files, directories, class names, or JAR files for execution.
-- **NPM-Style Argument Forwarding:** Use `--` to pass arguments directly to your application without CLI conflicts.
+- **NPM-Style Argument Forwarding:** Use `--` to pass arguments directly to your application, JAR, or script without CLI conflicts.
 - **Non-Intrusive Update Notifications:** Deferred update checks display clean notifications after command execution without interrupting output.
 - **Efficient Update Checks:** Uses **ETag-based caching** with a 30-minute cache window to minimize network usage and improve rate-limit compliance.
 
   ```sh
   jar-cart run src -- --server
+  jar-cart run jar dist/app.jar -- --port=8080
+  jar-cart run script test -- --verbose
   jar-cart optimize dist/app.jar dist/my-runtime
   ```
 
 ### 📜 Custom Script Runner
 
-- **Lifecycle Scripts:** Define reusable commands such as `build`, `test`, or `lint` in your manifest. `jar-cart` automatically executes `pre-` and `post-` lifecycle hooks.
+- **Lifecycle Scripts:** Define reusable commands such as `build`, `test`, or `hello` in your manifest. `jar-cart` automatically executes `pre<name>` and `post<name>` lifecycle hooks when defined.
 
-  ### Defining Scripts
+### Defining Scripts
 
-  ```json
-  {
-    "project": "my-app",
-    "java_version": "25",
-    "resolution_depth": "full",
-    "scripts": { ... },
-    "dependencies": []
-  }
-  ```
+```json
+{
+  "project": "my-app",
+  "java_version": "25",
+  "resolution_depth": "full",
+  "scripts": {
+    "pretest": "echo Compiling tests...",
+    "test": "echo Running tests...",
+    "posttest": "echo Cleaning up..."
+  },
+  "dependencies": []
+}
+```
 
-  ### Executing Scripts
+### Executing Scripts
 
-  Run your scripts using the `run` command. `jar-cart` automatically triggers `pre-` and `post-` hooks if defined:
+Run scripts explicitly using `run script <name>` so script names never collide with Java source directories or class names:
 
-  ```bash
-  jar-cart run hello
-  jar-cart run test
-  ```
+```bash
+jar-cart run script hello
+jar-cart run script test
+```
 
 ### 🔒 Security & Reliability
 
@@ -116,7 +121,7 @@ _Note: This is version ![Version](https://img.shields.io/github/v/release/Sudhan
 
 - **Hot Reloading:** `watch` monitors source changes, recompiles only when content changes, and restarts while preserving application arguments.
 - **Smart File Watching:** Content verification with debounce minimizes duplicate rebuilds caused by modern editors.
-- **Unified CLI:** Consistent command behavior across `run`, `run-jar`, `watch`, `optimize`, and custom scripts.
+- **Unified CLI:** Consistent command behavior across `run`, `run jar`, `run script`, `watch`, and `optimize`.
 
 ### 🧩 Zero Configuration
 
@@ -151,13 +156,13 @@ iwr https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/i
 ```
 
 ```sh
-.\install.ps1 -Version v0.2.1
+.\install.ps1 -Version v0.6.2
 ```
 
 **Linux / macOS:**
 
 ```sh
-VERSION=v0.2.1 curl -sSL https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/install.sh | bash
+VERSION=v0.6.2 curl -sSL https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/install.sh | bash
 ```
 
 Use the official install scripts or package managers to get started instantly:
@@ -170,7 +175,7 @@ winget install Sudhanshu-Ambastha.jar-cart
 
 **Windows (Chocolatey):**
 
-```
+```sh
 choco install jar-cart
 ```
 
@@ -179,23 +184,37 @@ choco install jar-cart
 If you use Homebrew, you can install jar-cart using your personal tap:
 
 - Add the tap
-  ```Bash
-  brew tap Sudhanshu-Ambastha/tap
-  ```
+
+```bash
+brew tap Sudhanshu-Ambastha/tap
+```
+
 - Trust the tap (one-time security requirement)
-  ```Bash
-  brew trust Sudhanshu-Ambastha/tap
-  ```
+
+```bash
+brew trust Sudhanshu-Ambastha/tap
+```
+
 - Install the latest version
-  ```bash
-  brew install jar-cart
-  ```
-  > Note: If you need to pin to a specific minor release line (e.g., v0.4.x), you can install the versioned formula: `brew install jar-cart@0.4`.
+
+```bash
+brew install jar-cart
+```
+
+> Note: If you need to pin to a specific minor release line (e.g., v0.4.x), you can install the versioned formula: `brew install jar-cart@0.4`.
 
 **SDKMAN! (Linux, macOS & Windows):**
 
 ```bash
 sdk install jarcart
+```
+
+**GitHub Actions (`setup-jar-cart`):**
+
+```yaml
+- uses: Sudhanshu-Ambastha/actions/setup-jar-cart@v1
+  with:
+    version: "latest"
 ```
 
 ### Initialize a Project
@@ -209,27 +228,28 @@ cd my-app
 
 ## 📋 Commands
 
-| Command                      | Description                                                               |
-| :--------------------------- | :------------------------------------------------------------------------ |
-| `init`                       | Creates an interactive project layout with JDK locking.                   |
-| `ls-java`                    | Lists all managed JDK runtimes.                                           |
-| `cache list/ls`              | Displays cached artifacts and storage usage.                              |
-| `cache remove/rm`            | Removes cached JARs and JDKs using fuzzy matching.                        |
-| `cache-clear`                | Clears all cached artifacts and registry data.                            |
-| `search <query>`             | Searches Maven Central for packages.                                      |
-| `sync`                       | Synchronizes dependencies and provisions project runtimes.                |
-| `add <pkg>`                  | Adds a dependency to the project manifest.                                |
-| `remove <pkg>`               | Removes a dependency from the project manifest.                           |
-| `audit`                      | Checks project dependencies for known vulnerabilities.                    |
-| `convert <type>`             | Converts manifests between supported formats (`json`/`xml`).              |
-| `run <path> [-- args...]`    | Compiles and runs a project, forwarding application arguments.            |
-| `run-jar <jar> [-- args...]` | Runs a JAR, forwarding application arguments.                             |
-| `decompile <jar>`            | Decompiles JARs using Vineflower, CFR, or Procyon.                        |
-| `watch <path> [-- args...]`  | Watches, recompiles, and restarts while preserving application arguments. |
-| `build`                      | Packages the project into a portable Fat JAR.                             |
-| `optimize <jar> <out>`       | Creates a custom, manifest-configured standalone runtime.                 |
-| `self-update [version]`      | Updates jar-cart or switches to a specific release.                       |
-| `help`                       | Displays this documentation.                                              |
+| Command                                        | Description                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| `init`                                         | Creates an interactive project layout with JDK locking.                   |
+| `ls-java`                                      | Lists all managed JDK runtimes.                                           |
+| `cache list/ls`                                | Displays cached artifacts and storage usage.                              |
+| `cache remove/rm`                              | Removes cached JARs and JDKs using fuzzy matching.                        |
+| `cache-clear`                                  | Clears all cached artifacts and registry data.                            |
+| `search <query>`                               | Searches Maven Central for packages.                                      |
+| `sync`                                         | Synchronizes dependencies and provisions project runtimes.                |
+| `add <pkg>`                                    | Adds a dependency to the project manifest.                                |
+| `remove <pkg>`                                 | Removes a dependency from the project manifest.                           |
+| `audit`                                        | Checks project dependencies for known vulnerabilities.                    |
+| `convert <type>`                               | Converts manifests between supported formats (`json`/`xml`).              |
+| `run <path> [-- args...]`                      | Compiles and runs a project, forwarding application arguments.            |
+| `run jar <jar-path> [main-class] [-- args...]` | Runs a JAR archive with optional main-class override and arguments.       |
+| `run script <name> [-- args...]`               | Executes a custom lifecycle script with `pre`/`post` hooks and arguments. |
+| `decompile <jar>`                              | Decompiles JARs using Vineflower, CFR, or Procyon.                        |
+| `watch <path> [-- args...]`                    | Watches, recompiles, and restarts while preserving application arguments. |
+| `build`                                        | Packages the project into a portable Fat JAR.                             |
+| `optimize <jar> <out>`                         | Creates a custom, manifest-configured standalone runtime.                 |
+| `self-update [version]`                        | Updates jar-cart or switches to a specific release.                       |
+| `help`                                         | Displays this documentation.                                              |
 
 ---
 
@@ -237,7 +257,7 @@ cd my-app
 
 ### Isolated Java Runtimes
 
-`jar-cart` bypasses the system's global `PATH` and `JAVA_HOME`. By locking your project to a specific JDK version in your `jar-cart.json`, the tool manages a local, immutable toolchain for each project, guaranteeing identical behavior across all environments.
+`jar-cart` bypasses the system's global `PATH` and `JAVA_HOME`. By locking your project to a specific JDK version in your manifest (`jar-cart.json` or `jar-cart.xml`), the tool manages a local, immutable toolchain for each project, guaranteeing identical behavior across all environments.
 
 ### Content Addressable Storage (CAS)
 
@@ -262,7 +282,7 @@ Every artifact is stored in `~/.jar-cart/cache`, enabling efficient reuse across
 
 ## License
 
-jar-cart is licensed under the ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg).
+jar-cart is licensed under the .
 
 _Built with ⚡ in Go._
 

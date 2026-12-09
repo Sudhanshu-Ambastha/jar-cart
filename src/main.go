@@ -16,7 +16,7 @@ import (
 const (
 	ManifestJSON = "jar-cart.json"
 	ManifestXML  = "jar-cart.xml"
-	Version = "v0.6.1"
+	Version = "v0.6.2"
 )
 
 func printHelp() {
@@ -74,7 +74,11 @@ func main() {
 	}()
 
 	manifestFile := ManifestJSON
-	if _, err := os.Stat(ManifestXML); err == nil && os.Getenv("JAR_CART_XML") == "1" {
+	if _, err := os.Stat(ManifestJSON); os.IsNotExist(err) {
+		if _, xmlErr := os.Stat(ManifestXML); xmlErr == nil {
+			manifestFile = ManifestXML
+		}
+	} else if _, xmlErr := os.Stat(ManifestXML); xmlErr == nil && os.Getenv("JAR_CART_XML") == "1" {
 		manifestFile = ManifestXML
 	}
 
@@ -503,34 +507,78 @@ func main() {
 		}
 
 		if len(filteredArgs) < 1 {
-			logger.Error("Run requires a target.")
+			logger.Error("Run requires a target, 'script <name>', or 'jar <path>'.")
 			return
 		}
 
-		target := filteredArgs[0]
-		manifest, err := utils.LoadManifest(manifestFile)
-		if err == nil && manifest.Scripts != nil {
-			if _, ok := manifest.Scripts[target]; ok {
-				logger.Info(
-					"Executing script",
-					"script", target,
-					"args", appArgs,
-				)
-
-				if err := utils.RunScript(target, appArgs, manifest); err != nil {
-					logger.Error("Script execution failed", "error", err)
-				}
+		switch filteredArgs[0] {
+		case "script":
+			if len(filteredArgs) < 2 {
+				logger.Error("Usage: jar-cart run script <name> [-- args...]")
 				return
 			}
+
+			scriptName := filteredArgs[1]
+			manifest, err := utils.LoadManifest(manifestFile)
+			if err != nil {
+				logger.Fatal("Failed to load manifest for script", "error", err)
+			}
+
+			if err := utils.RunScript(scriptName, appArgs, manifest); err != nil {
+				logger.Error("Script execution failed", "script", scriptName, "error", err)
+			}
+			return
+
+		case "jar":
+			if len(filteredArgs) < 2 {
+				logger.Error("Usage: jar-cart run jar <jar-path> [main-class] [-- args...]")
+				return
+			}
+
+			jarPath := filteredArgs[1]
+			mainClass := ""
+			if len(filteredArgs) > 2 && filteredArgs[2] != "--" {
+				mainClass = filteredArgs[2]
+			}
+
+			logger.Info(
+				"Executing JAR",
+				"jar", jarPath,
+				"main", mainClass,
+				"args", appArgs,
+			)
+
+			if err := utils.RunJar(jarPath, mainClass, appArgs); err != nil {
+				logger.Error("Failed to run JAR", "error", err)
+			}
+			return
+
+		default:
+			target := filteredArgs[0]
+			manifest, err := utils.LoadManifest(manifestFile)
+			if err == nil && manifest.Scripts != nil {
+				if _, ok := manifest.Scripts[target]; ok {
+					logger.Info(
+						"Executing script",
+						"script", target,
+						"args", appArgs,
+					)
+
+					if err := utils.RunScript(target, appArgs, manifest); err != nil {
+						logger.Error("Script execution failed", "error", err)
+					}
+					return
+				}
+			}
+
+			logger.Info(
+				"Executing target",
+				"target", target,
+				"args", appArgs,
+			)
+
+			utils.RunProject(target, appArgs)
 		}
-
-		logger.Info(
-			"Executing target",
-			"target", target,
-			"args", appArgs,
-		)
-
-		utils.RunProject(target, appArgs)
 
 	case "watch":
 		target := "src"
@@ -589,32 +637,6 @@ func main() {
 			log.Fatal("Optimization failed", "error", err)
 		}
 		log.Info("Runtime optimized successfully!")
-	
-	case "run-jar":
-		if len(filteredArgs) < 1 {
-			logger.Error("run-jar requires a JAR path.")
-			return
-		}
-
-		jarPath := filteredArgs[0]
-
-		mainClass := ""
-		if len(filteredArgs) > 1 {
-			mainClass = filteredArgs[1]
-		}
-
-		appArgs := utils.GetForwardedArgs()
-
-		logger.Info(
-			"Executing JAR",
-			"jar", jarPath,
-			"main", mainClass,
-			"args", appArgs,
-		)
-
-		if err := utils.RunJar(jarPath, mainClass, appArgs); err != nil {
-			logger.Error("Failed to run JAR", "error", err)
-		}
 	
 	case "decompile":
         if len(filteredArgs) < 1 {

@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v0.6.2] - 2026-12-09
+
+### Added
+
+- **Explicit Script Runner (`jar-cart run script <name>`):** Added nested `run script <name> [-- args...]` syntax to execute manifest lifecycle scripts (`pre<name>`, `<name>`, `post<name>`) without colliding with Java source targets or class names.
+- **Nested JAR Runner (`jar-cart run jar <jar-path>`):** Added nested `run jar <jar-path> [main-class] [-- args...]` sub-command under `run` to execute JAR archives with optional main-class override and forwarded arguments.
+
+### Changed
+
+- **Automatic XML Manifest Detection:** `jar-cart` now automatically selects `jar-cart.xml` when `jar-cart.json` is absent, removing the need to pass `--xml` or set `JAR_CART_XML=1` on XML-based projects.
+- **CLI Help Documentation:** Updated the CLI command table to document `run script <name> [-- args...]` and `run jar <jar-path> [main-class] [-- args...]`, and removed standalone `script <name>` / `run-jar` entries.
+
+---
+
 ## [0.6.1] - 2026-12-05
 
 ### 🚀 Added

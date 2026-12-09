@@ -1,4 +1,4 @@
-# 🛒 jar-cart v0.6.1: Complete User Guide
+# 🛒 jar-cart v0.6.2: Complete User Guide
 
 Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-configuration package manager, build orchestrator, and runtime manager designed for modern Java development.
 
@@ -6,7 +6,7 @@ Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-
 
 # 📑 Table of Contents
 
-- [🛒 jar-cart v0.6.1: Complete User Guide](#-jar-cart-v061-complete-user-guide)
+- [🛒 jar-cart v0.6.2: Complete User Guide](#-jar-cart-v062-complete-user-guide)
 - [📑 Table of Contents](#-table-of-contents)
 - [1. Introduction \& Core Philosophy](#1-introduction--core-philosophy)
   - [🚀 Zero-Configuration Development](#-zero-configuration-development)
@@ -16,11 +16,12 @@ Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-
   - [Official Installation Scripts](#official-installation-scripts)
     - [Windows (PowerShell)](#windows-powershell)
     - [Linux / macOS](#linux--macos)
-  - [Package Manager Integration (WinGet, Homebrew \& Chocolatey)](#package-manager-integration-winget-homebrew--chocolatey)
+  - [Package Manager Integration (WinGet, Homebrew, Chocolatey \& SDKMAN!)](#package-manager-integration-winget-homebrew-chocolatey--sdkman)
     - [🪟 WinGet (Windows)](#-winget-windows)
     - [🍏 Homebrew (macOS \& Linux)](#-homebrew-macos--linux)
     - [🍫 Chocolatey (Windows)](#-chocolatey-windows)
     - [🎯 SDKMAN! (Linux, macOS \& Windows)](#-sdkman-linux-macos--windows)
+  - [🤖 GitHub Actions CI/CD (`setup-jar-cart`)](#-github-actions-cicd-setup-jar-cart)
   - [Verifying the `jc` CLI Alias](#verifying-the-jc-cli-alias)
 - [3. Project Scaffolding \& Initialization Modes](#3-project-scaffolding--initialization-modes)
   - [🚀 The Interactive `init` Workflow](#-the-interactive-init-workflow)
@@ -40,7 +41,7 @@ Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-
   - [🔄 Workspace-Wide Synchronization \& Auditing](#-workspace-wide-synchronization--auditing)
   - [🧩 Topological Multi-Module Builds](#-topological-multi-module-builds)
 - [6. Execution, Scripting \& Hot Reloading](#6-execution-scripting--hot-reloading)
-  - [▶️ Running Projects \& Scripts](#️-running-projects--scripts)
+  - [▶️ Running Projects, JARs \& Lifecycle Scripts](#️-running-projects-jars--lifecycle-scripts)
   - [⌨️ NPM-Style Argument Forwarding](#️-npm-style-argument-forwarding)
   - [🔥 Live Hot Reloading with `watch`](#-live-hot-reloading-with-watch)
 - [7. Enterprise Optimization, JLink \& Reverse Engineering](#7-enterprise-optimization-jlink--reverse-engineering)
@@ -67,7 +68,7 @@ Traditional Java build tooling often introduces unnecessary complexity through h
 
 ## 🚀 Zero-Configuration Development
 
-Run Java source files directly without cumbersome XML/POM boilerplate while retaining the flexibility to scale into sophisticated multi-module workspaces.
+Run Java source files directly without cumbersome XML/POM boilerplate while retaining the flexibility to scale into sophisticated multi-module workspaces. Both `jar-cart.json` and `jar-cart.xml` manifests are detected automatically.
 
 ## ☕ Isolated Java Runtimes
 
@@ -99,6 +100,8 @@ Install the latest version of **jar-cart** using the official installer for your
 iwr https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/install.ps1 -UseBasicParsing | iex
 ```
 
+````
+
 ### Linux / macOS
 
 ```bash
@@ -107,7 +110,7 @@ curl -sSL https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scr
 
 ---
 
-## Package Manager Integration (WinGet, Homebrew & Chocolatey)
+## Package Manager Integration (WinGet, Homebrew, Chocolatey & SDKMAN!)
 
 `jar-cart` supports native package manager installation for simplified updates and system-wide management.
 
@@ -139,9 +142,30 @@ sdk install jarcart
 
 ---
 
+## 🤖 GitHub Actions CI/CD (`setup-jar-cart`)
+
+Install and cache `jar-cart` (`jc`) across Linux, macOS, and Windows runners with SHA-256 verification and automatic tool/CAS caching:
+
+```yaml
+steps:
+  - uses: actions/checkout@v6
+
+  - name: Set up jar-cart
+    uses: Sudhanshu-Ambastha/actions/setup-jar-cart@v1
+    with:
+      version: "latest"
+
+  - name: Sync & run project
+    run: |
+      jc sync
+      jc run src
+```
+
+---
+
 ## Verifying the `jc` CLI Alias
 
-When installed via supported package managers, `jar-cart` automatically registers the lightweight `jc` alias.
+When installed via supported package managers or `setup-jar-cart`, `jar-cart` automatically registers the lightweight `jc` alias.
 
 Both commands invoke the same executable:
 
@@ -311,24 +335,44 @@ Projects are automatically built in dependency order.
 
 ```bash
 jc build
-jc script test
+jc run script test
 ```
 
 ---
 
 # 6. Execution, Scripting & Hot Reloading
 
-## ▶️ Running Projects & Scripts
+## ▶️ Running Projects, JARs & Lifecycle Scripts
+
+**Compile & Run Java Targets:** Compiles `.java` sources on demand and launches the JVM main class:
 
 ```bash
+jc run src
 jc run src/Main.java
-jc run hello
+```
+
+**Execute JAR Archives:** Runs an existing JAR with an optional main-class override:
+
+```bash
+jc run jar dist/app.jar
+jc run jar dist/app.jar com.example.Main
+```
+
+**Execute Manifest Lifecycle Scripts:** Runs custom shell commands defined under `scripts` in `jar-cart.json` or `jar-cart.xml`, automatically triggering `pre<name>` and `post<name>` hooks when present:
+
+```bash
+jc run script hello
+jc run script test
 ```
 
 ## ⌨️ NPM-Style Argument Forwarding
 
+Forward CLI arguments directly to your Java application, JAR, or custom lifecycle scripts using `--`:
+
 ```bash
 jc run src -- --server-port=8080 --debug
+jc run jar dist/app.jar -- --port=8080
+jc run script test -- --verbose
 ```
 
 ## 🔥 Live Hot Reloading with `watch`
@@ -387,20 +431,21 @@ Need to inspect or understand third-party libraries without source code?
 
 - **Vineflower** _(default)_: The modern, highly accurate decompiler fork of Fernflower.
 
-  ```bash
-  jc decompile libs/legacy-library.jar --engine vineflower
-  ```
+```bash
+jc decompile libs/legacy-library.jar --engine vineflower
+```
 
 - **CFR**: Excellent support for modern Java language features (lambdas, records, switch expressions).
 
-  ```bash
-  jc decompile libs/legacy-library.jar --engine cfr
-  ```
+```bash
+jc decompile libs/legacy-library.jar --engine cfr
+```
 
 - **Procyon**: Robust decompiler known for handling complex anonymous classes and modern constructs gracefully.
-  ```bash
-  jc decompile libs/legacy-library.jar --engine procyon
-  ```
+
+```bash
+jc decompile libs/legacy-library.jar --engine procyon
+```
 
 This is useful for:
 
@@ -485,3 +530,4 @@ You now have everything needed to build, manage, optimize, and deploy Java appli
 Explore the repository for additional examples, advanced workflows, and community contributions.
 
 Happy coding! ☕🚀
+````
