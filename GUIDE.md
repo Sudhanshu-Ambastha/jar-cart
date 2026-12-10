@@ -56,6 +56,7 @@ Welcome to the official guide for **jar-cart** (`jcr`), a high-performance, zero
   - [❓ Why isn't my global `JAVA_HOME` being used?](#-why-isnt-my-global-java_home-being-used)
   - [❓ How do I clean orphaned cache entries or installed JDKs?](#-how-do-i-clean-orphaned-cache-entries-or-installed-jdks)
   - [❓ Does `jar-cart` support multi-module workspaces?](#-does-jar-cart-support-multi-module-workspaces)
+  - [❓ Why use `jar-cart` for `jdeps` + `jlink` trimming instead of Maven/Gradle plugins or GraalVM Native Image?](#-why-use-jar-cart-for-jdeps--jlink-trimming-instead-of-mavengradle-plugins-or-graalvm-native-image)
 - [🎉 You're Ready!](#-youre-ready)
 
 ---
@@ -518,6 +519,17 @@ Commands such as:
 - `jcr run`
 
 automatically discover modules declared in `jar-cart.workspace.json` and execute operations using topological ordering.
+
+---
+
+## ❓ Why use `jar-cart` for `jdeps` + `jlink` trimming instead of Maven/Gradle plugins or GraalVM Native Image?
+
+In [Apache Maven Issue #11947](https://github.com/apache/maven/issues/11947) and [Gradle Issue #37522](https://github.com/gradle/gradle/issues/37522), developers asked for built-in `jdeps` + `jlink` runtime trimming inside core build tools for smaller cloud-native footprints without GraalVM Native Image trade-offs. Both teams kept that automation outside core scope, which is where running `jcr optimize dist/app.jar dist/my-runtime` outside build-tool lifecycles fits:
+
+- **No Core Build-Tool Automation ([`apache/maven#11947`](https://github.com/apache/maven/issues/11947) & [`gradle/gradle#37522`](https://github.com/gradle/gradle/issues/37522)):** Because core Maven and Gradle leave `jdeps` + `jlink` workflows to external plugins or tools, `jar-cart` provides a standalone command (`jcr optimize`) without editing `pom.xml` or `build.gradle`. On a Java 25 benchmark noted in [`#11947`](https://github.com/apache/maven/issues/11947), it reduced a ~290 MB runtime down to ~32 MB in one command.
+- **Native Image Metadata Overhead ([`oracle/graal#11228`](https://github.com/oracle/graal/issues/11228)):** AOT native builds can fail or require extra reachability configuration for reflective or dynamically loaded classes (as illustrated in [`#11228`](https://github.com/oracle/graal/issues/11228)), whereas `jlink` keeps a standard JVM runtime.
+- **Static `jdeps` Blind Spots ([`jpype-project/jpype#908`](https://github.com/jpype-project/jpype/issues/908)):** Because `jdeps` relies on static class/bytecode inspection, modules used via reflection (such as `jdk.zipfs` in [`#908`](https://github.com/jpype-project/jpype/issues/908)) can be missed—so you should still test the generated runtime image on your actual code paths.
+- **JDK & Plugin Version Friction ([`apache/maven-jlink-plugin#675`](https://github.com/apache/maven-jlink-plugin/issues/675)):** Packaging and `jlink` workflows can hit version-specific issues across newer JDKs (such as JDK 25/26 in [`#675`](https://github.com/apache/maven-jlink-plugin/issues/675)), so always verify your trimmed runtime image on the exact JDK version you deploy.
 
 ---
 
