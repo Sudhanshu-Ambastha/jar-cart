@@ -13,10 +13,10 @@
     <bugTrackerUrl>https://github.com/Sudhanshu-Ambastha/jar-cart/issues</bugTrackerUrl>
     
     <iconUrl>https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/vid/logo.png</iconUrl>
-    <tags>java build-tool orchestrator jar jc packaging</tags>
+    <tags>java build-tool orchestrator jar jcr packaging</tags>
     <summary>A fast, cross-platform CLI tool for Java dependency management and build orchestration.</summary>
     <description>
-# jar-cart (jc)
+# jar-cart (jcr)
 A modern, zero-configuration package manager and runner for the Java ecosystem.
 
 **Features:**

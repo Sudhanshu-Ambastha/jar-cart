@@ -11,7 +11,13 @@ BINARY_NAME="$2"
 SDKMAN_PLATFORM="$3"
 SDKMAN_EXT="$4"
 
-VER="${GITHUB_REF_NAME#v}"
+RAW_REF="${GITHUB_REF_NAME:-}"
+VER="${RAW_REF#v}"
+if [ -z "${VER}" ]; then
+  echo "Error: GITHUB_REF_NAME is not set." >&2
+  exit 1
+fi
+
 SDKMAN_ASSET="jarcart-${VER}-${SDKMAN_PLATFORM}.${SDKMAN_EXT}"
 STAGE="sdkman-stage/jarcart-${VER}/bin"
 
@@ -20,8 +26,11 @@ mkdir -p "${STAGE}"
 
 cp "${BINARY_NAME}" "${STAGE}/${BINARY_NAME}"
 
-if [ "${OS}" != "windows" ]; then
+if [ "${OS}" = "windows" ]; then
+  cp -f "${STAGE}/${BINARY_NAME}" "${STAGE}/jcr.exe"
+else
   chmod 0755 "${STAGE}/${BINARY_NAME}"
+  ln -sf "${BINARY_NAME}" "${STAGE}/jcr"
 fi
 
 if [ "${SDKMAN_EXT}" = "tar.gz" ]; then

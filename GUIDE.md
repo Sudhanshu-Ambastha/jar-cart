@@ -1,12 +1,12 @@
-# 🛒 jar-cart v0.6.2: Complete User Guide
+# 🛒 jar-cart v0.6.3: Complete User Guide
 
-Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-configuration package manager, build orchestrator, and runtime manager designed for modern Java development.
+Welcome to the official guide for **jar-cart** (`jcr`), a high-performance, zero-configuration package manager, build orchestrator, and runtime manager designed for modern Java development.
 
 ---
 
 # 📑 Table of Contents
 
-- [🛒 jar-cart v0.6.2: Complete User Guide](#-jar-cart-v062-complete-user-guide)
+- [🛒 jar-cart v0.6.3: Complete User Guide](#-jar-cart-v063-complete-user-guide)
 - [📑 Table of Contents](#-table-of-contents)
 - [1. Introduction \& Core Philosophy](#1-introduction--core-philosophy)
   - [🚀 Zero-Configuration Development](#-zero-configuration-development)
@@ -22,7 +22,7 @@ Welcome to the official guide for **jar-cart** (`jc`), a high-performance, zero-
     - [🍫 Chocolatey (Windows)](#-chocolatey-windows)
     - [🎯 SDKMAN! (Linux, macOS \& Windows)](#-sdkman-linux-macos--windows)
   - [🤖 GitHub Actions CI/CD (`setup-jar-cart`)](#-github-actions-cicd-setup-jar-cart)
-  - [Verifying the `jc` CLI Alias](#verifying-the-jc-cli-alias)
+  - [Verifying the `jcr` CLI Alias](#verifying-the-jcr-cli-alias)
 - [3. Project Scaffolding \& Initialization Modes](#3-project-scaffolding--initialization-modes)
   - [🚀 The Interactive `init` Workflow](#-the-interactive-init-workflow)
   - [🏗 Scaffolding Architecture Modes](#-scaffolding-architecture-modes)
@@ -142,7 +142,7 @@ sdk install jarcart
 
 ## 🤖 GitHub Actions CI/CD (`setup-jar-cart`)
 
-Install and cache `jar-cart` (`jc`) across Linux, macOS, and Windows runners with SHA-256 verification and automatic tool/CAS caching:
+Install and cache `jar-cart` (`jcr`) across Linux, macOS, and Windows runners with SHA-256 verification and automatic tool/CAS caching:
 
 ```yaml
 steps:
@@ -155,21 +155,21 @@ steps:
 
   - name: Sync & run project
     run: |
-      jc sync
-      jc run src
+      jcr sync
+      jcr run src
 ```
 
 ---
 
-## Verifying the `jc` CLI Alias
+## Verifying the `jcr` CLI Alias
 
-When installed via supported package managers or `setup-jar-cart`, `jar-cart` automatically registers the lightweight `jc` alias.
+When installed via supported package managers or `setup-jar-cart`, `jar-cart` automatically registers the lightweight `jcr` alias.
 
 Both commands invoke the same executable:
 
 ```bash
 jar-cart --version
-jc --version
+jcr --version
 ```
 
 ---
@@ -185,7 +185,7 @@ Whether you're creating a simple script, an enterprise backend, or a reusable SD
 Create a new project interactively with:
 
 ```bash
-jc init my-app
+jcr init my-app
 ```
 
 The interactive wizard guides you through:
@@ -287,8 +287,8 @@ SHA-256 verification ensures downloaded artifacts remain authentic.
 ## ➕ Adding & Synchronizing Dependencies
 
 ```bash
-jc add gson
-jc sync
+jcr add gson
+jcr sync
 ```
 
 ---
@@ -318,13 +318,13 @@ Manage multiple Java projects from a single workspace using `jar-cart.workspace.
 Synchronize every module:
 
 ```bash
-jc sync
+jcr sync
 ```
 
 Audit all dependencies:
 
 ```bash
-jc audit
+jcr audit
 ```
 
 ## 🧩 Topological Multi-Module Builds
@@ -332,8 +332,8 @@ jc audit
 Projects are automatically built in dependency order.
 
 ```bash
-jc build
-jc run script test
+jcr build
+jcr run script test
 ```
 
 ---
@@ -345,22 +345,22 @@ jc run script test
 **Compile & Run Java Targets:** Compiles `.java` sources on demand and launches the JVM main class:
 
 ```bash
-jc run src
-jc run src/Main.java
+jcr run src
+jcr run src/Main.java
 ```
 
 **Execute JAR Archives:** Runs an existing JAR with an optional main-class override:
 
 ```bash
-jc run jar dist/app.jar
-jc run jar dist/app.jar com.example.Main
+jcr run jar dist/app.jar
+jcr run jar dist/app.jar com.example.Main
 ```
 
 **Execute Manifest Lifecycle Scripts:** Runs custom shell commands defined under `scripts` in `jar-cart.json` or `jar-cart.xml`, automatically triggering `pre<name>` and `post<name>` hooks when present:
 
 ```bash
-jc run script hello
-jc run script test
+jcr run script hello
+jcr run script test
 ```
 
 ## ⌨️ NPM-Style Argument Forwarding
@@ -368,15 +368,15 @@ jc run script test
 Forward CLI arguments directly to your Java application, JAR, or custom lifecycle scripts using `--`:
 
 ```bash
-jc run src -- --server-port=8080 --debug
-jc run jar dist/app.jar -- --port=8080
-jc run script test -- --verbose
+jcr run src -- --server-port=8080 --debug
+jcr run jar dist/app.jar -- --port=8080
+jcr run script test -- --verbose
 ```
 
 ## 🔥 Live Hot Reloading with `watch`
 
 ```bash
-jc watch src -- --live-reload
+jcr watch src -- --live-reload
 ```
 
 ---
@@ -407,7 +407,7 @@ Supported features:
 Generate optimized Java runtimes containing only the required platform modules.
 
 ```bash
-jc optimize dist/app.jar dist/my-runtime
+jcr optimize dist/app.jar dist/my-runtime
 ```
 
 Benefits:
@@ -430,19 +430,19 @@ Need to inspect or understand third-party libraries without source code?
 - **Vineflower** _(default)_: The modern, highly accurate decompiler fork of Fernflower.
 
 ```bash
-jc decompile libs/legacy-library.jar --engine vineflower
+jcr decompile libs/legacy-library.jar --engine vineflower
 ```
 
 - **CFR**: Excellent support for modern Java language features (lambdas, records, switch expressions).
 
 ```bash
-jc decompile libs/legacy-library.jar --engine cfr
+jcr decompile libs/legacy-library.jar --engine cfr
 ```
 
 - **Procyon**: Robust decompiler known for handling complex anonymous classes and modern constructs gracefully.
 
 ```bash
-jc decompile libs/legacy-library.jar --engine procyon
+jcr decompile libs/legacy-library.jar --engine procyon
 ```
 
 This is useful for:
@@ -472,7 +472,7 @@ This produces minimal runtime images that include everything required to execute
 Inspect optimization metrics during runtime generation:
 
 ```bash
-jc optimize dist/app.jar dist/my-runtime
+jcr optimize dist/app.jar dist/my-runtime
 ```
 
 The optimization report includes:
@@ -498,10 +498,10 @@ Every project declares its required Java version in its manifest, allowing repro
 ## ❓ How do I clean orphaned cache entries or installed JDKs?
 
 ```bash
-jc cache list
-jc cache remove java25
-jc cache remove gson-2.14.0.jar
-jc cache-clear
+jcr cache list
+jcr cache remove java25
+jcr cache remove gson-2.14.0.jar
+jcr cache-clear
 ```
 
 ---
@@ -512,10 +512,10 @@ Yes.
 
 Commands such as:
 
-- `jc sync`
-- `jc audit`
-- `jc build`
-- `jc run`
+- `jcr sync`
+- `jcr audit`
+- `jcr build`
+- `jcr run`
 
 automatically discover modules declared in `jar-cart.workspace.json` and execute operations using topological ordering.
 

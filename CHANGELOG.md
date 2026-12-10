@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v0.6.3] - 2026-12-10
+
+### Changed
+
+- **CLI Alias Migration (`jcr`):** Standardized on the new `jcr` shorthand alias instead of `jc` to avoid name collisions, with installer and packaging support across `install.sh`, `install.ps1`, and SDKMAN archives.
+- **Release & Tap Automation:** Hardened `trigger-homebrew-dispatch.sh` (`update-jar-cart` event type and checksum validation), `git-commit-push.sh`, and release scripts (`build.ps1`, `package-windows.ps1`, `package-posix.sh`, `package-sdkman.sh`, `package-checksum.sh`).
+- **Installer Script (`install.sh`):** Added CLI version argument support (`$1`), stricter shell error handling (`set -euo pipefail`), and case-insensitive SHA-256 verification.
+
+---
+
 ## [v0.6.2] - 2026-12-09
 
 ### Added

@@ -197,7 +197,7 @@ jobs:
         shell: bash
         run: |
           chmod +x ./scripts/git-commit-push.sh
-          ./scripts/git-commit-push.sh "." "Update Chocolatey metadata for ${{ github.ref_name }}" "jc/jc.nuspec" "jc/tools/chocolateyinstall.ps1"
+          ./scripts/git-commit-push.sh "." "Update Chocolatey metadata for ${{ github.ref_name }}" "jcr/jcr.nuspec" "jcr/tools/chocolateyinstall.ps1"
 
       - name: Check Choco, Clean Old Nupkg, Build and Push
         shell: powershell

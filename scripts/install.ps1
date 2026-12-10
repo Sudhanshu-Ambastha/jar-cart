@@ -58,7 +58,6 @@ try {
     Write-Host "📦 Unpacking to $installDir..." -ForegroundColor Cyan
     Expand-Archive -Path $zipPath -DestinationPath $unpackDir -Force
 
-    # Check standard bin/ structures first (<top-dir>\bin\ and .\bin\), then fallback to root/recursive
     $candidates = @(
         (Get-ChildItem -Path $unpackDir -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName "bin\jar-cart.exe" }),
         (Join-Path $unpackDir "bin\jar-cart.exe"),
@@ -78,20 +77,37 @@ try {
     }
 
     $exePath = Join-Path $installDir "jar-cart.exe"
-    $jcPath = Join-Path $installDir "jc.exe"
+    $jcrPath = Join-Path $installDir "jcr.exe"
+    $legacyJcPath = Join-Path $installDir "jc.exe"
 
     try {
+        if (Test-Path $legacyJcPath) {
+            $isOurJc = $false
+            if (Test-Path $exePath) {
+                $jcHash = (Get-FileHash -Path $legacyJcPath -Algorithm SHA256).Hash
+                $exeHash = (Get-FileHash -Path $exePath -Algorithm SHA256).Hash
+                if ($jcHash -eq $exeHash) { $isOurJc = $true }
+            }
+            if (-not $isOurJc) {
+                $verOut = (& $legacyJcPath --version 2>$null) -join " "
+                if ($verOut -match "jar-cart") { $isOurJc = $true }
+            }
+            if ($isOurJc) {
+                Remove-Item -Path $legacyJcPath -Force -ErrorAction SilentlyContinue
+            }
+        }
+
         if (Test-Path $exePath) { Remove-Item $exePath -Force }
-        if (Test-Path $jcPath) { Remove-Item $jcPath -Force }
+        if (Test-Path $jcrPath) { Remove-Item $jcrPath -Force }
 
         Copy-Item -Path $foundExe -Destination $exePath -Force
-        Copy-Item -Path $foundExe -Destination $jcPath -Force
+        Copy-Item -Path $foundExe -Destination $jcrPath -Force
     } catch {
-        Write-Warning "⚠️ Binary is locked by the OS. Please close all running 'jar-cart' processes and try again."
+        Write-Warning "⚠️ Binary is locked by the OS. Please close all running 'jar-cart' or 'jcr' processes and try again."
         exit 1
     }
 
-    Write-Host "✨ Done! jar-cart $Version is successfully installed with 'jc' alias support." -ForegroundColor Green
+    Write-Host "✨ Done! jar-cart $Version is successfully installed with 'jcr' alias support." -ForegroundColor Green
 } finally {
     Remove-Item $tempDir -Recurse -Force -ErrorAction SilentlyContinue
 }

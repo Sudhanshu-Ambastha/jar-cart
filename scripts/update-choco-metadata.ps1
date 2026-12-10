@@ -7,14 +7,15 @@ param(
     [string]$TagRef
 )
 
+$cleanVersion = $Version.TrimStart('v')
 $url = "https://github.com/Sudhanshu-Ambastha/jar-cart/releases/download/$TagRef/jar-cart-x86_64-windows.zip"
-$nuspecPath = "./jc/jc.nuspec"
-$installPath = "./jc/tools/chocolateyinstall.ps1"
+$nuspecPath = "./jcr/jcr.nuspec"
+$installPath = "./jcr/tools/chocolateyinstall.ps1"
 
-Write-Host "Updating local .nuspec and install script with version $Version..."
+Write-Host "Updating local .nuspec and install script with version $cleanVersion..."
 if (Test-Path $nuspecPath) {
     $content = Get-Content $nuspecPath -Raw
-    $content = $content -replace '<version>.*?</version>', "<version>$Version</version>"
+    $content = $content -replace '<version>.*?</version>', "<version>$cleanVersion</version>"
     Set-Content -Path $nuspecPath -Value $content -NoNewline
 }
 

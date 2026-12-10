@@ -60,7 +60,7 @@ _Note: This is version ![Version](https://img.shields.io/github/v/release/Sudhan
 
 - **Monorepo & Enterprise Scale:** Group multiple independent modules using `jar-cart.workspace.json`.
 - **Topological Ordering:** Automatically resolves module dependencies and compiles projects in correct order.
-- **Workspace-Wide Operations:** Synchronize dependencies, audit vulnerabilities, and run builds across all modules with single commands (`jc sync`, `jc audit`, `jc build`).
+- **Workspace-Wide Operations:** Synchronize dependencies, audit vulnerabilities, and run builds across all modules with single commands (`jcr sync`, `jcr audit`, `jcr build`).
 
 ### 🛠 Reverse Engineering & Patching
 
@@ -156,16 +156,14 @@ iwr https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/i
 ```
 
 ```sh
-.\install.ps1 -Version v0.6.2
+.\install.ps1 -Version v0.6.3
 ```
 
 **Linux / macOS:**
 
 ```sh
-VERSION=v0.6.2 curl -sSL https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/install.sh | bash
+VERSION=v0.6.3 curl -sSL https://raw.githubusercontent.com/Sudhanshu-Ambastha/jar-cart/main/scripts/install.sh | bash
 ```
-
-Use the official install scripts or package managers to get started instantly:
 
 **Windows (WinGet):**
 
@@ -181,7 +179,7 @@ choco install jar-cart
 
 **Linux / macOS (Homebrew):**
 
-If you use Homebrew, you can install jar-cart using your personal tap:
+If you use Homebrew, you can install jar-cart using our personal tap:
 
 - Add the tap
 

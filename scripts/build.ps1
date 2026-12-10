@@ -13,6 +13,10 @@ if ($IsWindows) {
     Write-Host "🎨 Generating Windows metadata..." -ForegroundColor Cyan
     if (-not (Get-Command "goversioninfo" -ErrorAction SilentlyContinue)) {
         go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
+        $goBin = Join-Path (go env GOPATH) "bin"
+        if ($env:PATH -notlike "*$goBin*") {
+            $env:PATH = "$goBin;$env:PATH"
+        }
     }
     goversioninfo -manifest=./src/versioninfo.json -out=./src/resource.syso
 }
@@ -23,13 +27,14 @@ $env:CGO_ENABLED = "0"
 $env:GOOS = "windows"
 $env:GOARCH = "amd64"
 
-go build -ldflags="-s -w" -trimpath -o jar-cart.exe ./src
-
-if ($LASTEXITCODE -eq 0) {
+try {
+    go build -ldflags="-s -w" -trimpath -o jar-cart.exe ./src
+    if ($LASTEXITCODE -ne 0) {
+        throw "Go Build Failed"
+    }
     Write-Host "✅ Compilation Successful" -ForegroundColor Green
-} else {
-    Write-Host "❌ Go Build Failed" -ForegroundColor Red
-    exit 1
+} finally {
+    if (Test-Path ".\src\resource.syso") {
+        Remove-Item ".\src\resource.syso" -Force
+    }
 }
-
-if (Test-Path ".\src\resource.syso") { Remove-Item ".\src\resource.syso" }

@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-TARGET_DIR="$1"
-COMMIT_MSG="$2"
+TARGET_DIR="${1:?Usage: $0 <target_dir> <commit_msg> <files...>}"
+COMMIT_MSG="${2:?Usage: $0 <target_dir> <commit_msg> <files...>}"
 shift 2
 FILES_TO_ADD=("$@")
+
+if [ "${#FILES_TO_ADD[@]}" -eq 0 ]; then
+  echo "Error: No files specified to stage." >&2
+  exit 1
+fi
 
 cd "$TARGET_DIR"
 

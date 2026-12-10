@@ -16,7 +16,7 @@ import (
 const (
 	ManifestJSON = "jar-cart.json"
 	ManifestXML  = "jar-cart.xml"
-	Version = "v0.6.2"
+	Version = "v0.6.3"
 )
 
 func printHelp() {

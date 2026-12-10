@@ -10,4 +10,4 @@ Install-ChocolateyZipPackage -PackageName $packageName `
                             -ChecksumType 'sha256'
 
 Install-BinFile -Name 'jar-cart' -Path (Join-Path $toolsDir 'jar-cart.exe')
-Install-BinFile -Name 'jc' -Path (Join-Path $toolsDir 'jar-cart.exe')
+Install-BinFile -Name 'jcr' -Path (Join-Path $toolsDir 'jar-cart.exe')
