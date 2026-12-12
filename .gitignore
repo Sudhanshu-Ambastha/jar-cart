@@ -15,3 +15,4 @@ test/
 *.syso
 *.txt
 *.nupkg
+check.ps1
